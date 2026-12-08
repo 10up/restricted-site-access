@@ -42,7 +42,7 @@
 	"require": {
 		"10up/wp-compat-validation-tool": "0.4.0",
 		"mlocati/ip-lib": "^1.22.1",
-		"php": ">=7.4"
+		"php": ">=8.2"
 	},
 	"extra": {
 		"installer-paths": {

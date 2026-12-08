@@ -4,7 +4,7 @@ Donate link:       https://10up.com/plugins/restricted-site-access-wordpress/
 Tags:              privacy, restrict, limited, permissions, security
 Requires at least: 6.9
 Tested up to:      7.2
-Requires PHP:      7.4
+Requires PHP:      8.2
 Stable tag:        7.6.4
 License:           GPL-2.0-or-later
 License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
