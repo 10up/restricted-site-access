@@ -26,7 +26,7 @@ jobs:
       - name: Set PHP version
         uses: shivammathur/setup-php@9e72090525849c5e82e596468b86eb55e9cc5401 # v2.32.0
         with:
-          php-version: '7.4'
+          php-version: '8.2'
           tools: composer:v2, cs2pr
           coverage: none
 
@@ -51,7 +51,7 @@ jobs:
       - name: PHP Compatibility check
         run: |
           if [[ "${{ steps.changed-files.outputs.any_changed }}" == 'true' && "${{ github.event_name }}" == "pull_request" ]]; then
-            ./vendor/bin/phpcs ${{ steps.changed-files.outputs.all_changed_files }} --standard=PHPCompatibilityWP --ignore=vendor --extensions=php --runtime-set testVersion 7.4- --report=checkstyle | cs2pr
+            ./vendor/bin/phpcs ${{ steps.changed-files.outputs.all_changed_files }} --standard=PHPCompatibilityWP --ignore=vendor --extensions=php --runtime-set testVersion 8.2- --report=checkstyle | cs2pr
           elif [[ "${{ github.event_name }}" == "push" ]]; then
-            ./vendor/bin/phpcs . --standard=PHPCompatibilityWP --ignore=vendor --extensions=php --runtime-set testVersion 7.4- --report=checkstyle | cs2pr
+            ./vendor/bin/phpcs . --standard=PHPCompatibilityWP --ignore=vendor --extensions=php --runtime-set testVersion 8.2- --report=checkstyle | cs2pr
           fi
