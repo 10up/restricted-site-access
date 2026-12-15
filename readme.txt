@@ -2,7 +2,7 @@
 Contributors:      10up, jakemgold, rcbth, thinkoomph, tlovett1, jeffpaul, nomnom99, dkotter
 Donate link:       https://10up.com/plugins/restricted-site-access-wordpress/
 Tags:              privacy, restrict, limited, permissions, security
-Requires at least: 6.9
+Requires at least: 7.0
 Tested up to:      7.2
 Requires PHP:      8.2
 Stable tag:        7.6.4
