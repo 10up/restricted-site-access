@@ -1,4 +1,4 @@
-<?php // phpcs:disable WordPress.Files.FileName
+<?php
 /**
  * Plugin Name:       Restricted Site Access
  * Plugin URI:        https://10up.com/plugins/restricted-site-access-wordpress/
@@ -9,6 +9,8 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
  * Text Domain:       restricted-site-access
+ *
+ * @package Restricted_Site_Access
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,7 +64,7 @@ if ( ! class_exists( 'IPLib\\Factory' ) ) {
 define( 'RSA_VERSION', '7.6.4' );
 
 /**
- * Class responsible for all plugin funcitonality.
+ * Class responsible for all plugin functionality.
  */
 class Restricted_Site_Access {
 
@@ -191,7 +193,7 @@ class Restricted_Site_Access {
 		// Strip the query string.
 		$current_request = explode( '?', $current_request, 2 )[0];
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects the request type.
 		if ( ! get_option( 'permalink_structure' ) && isset( $_GET['rest_route'] ) ) {
 			return true;
 		} elseif (
@@ -264,8 +266,8 @@ class Restricted_Site_Access {
 					exit;
 				}
 			} elseif ( ! current_user_can( 'manage_options' ) ) {
-					wp_send_json_error();
-					exit;
+				wp_send_json_error();
+				exit;
 			}
 		}
 		// @codeCoverageIgnoreEnd
@@ -452,7 +454,7 @@ class Restricted_Site_Access {
 
 		$user_check = self::user_can_access();
 
-		$checks = is_admin() || $user_check || 2 !== (int) $blog_public || ( defined( 'WP_INSTALLING' ) && isset( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$checks = is_admin() || $user_check || 2 !== (int) $blog_public || ( defined( 'WP_INSTALLING' ) && isset( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Core's activation link has no nonce; its key is the check.
 
 		return ! $checks;
 	}
@@ -588,7 +590,7 @@ class Restricted_Site_Access {
 
 			// Don't redirect during unit tests.
 			if ( ! empty( $results['url'] ) && ! defined( 'PHP_UNIT_TESTS_ENV' ) ) {
-				wp_redirect( $results['url'], $results['code'] ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+				wp_redirect( $results['url'], $results['code'] ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The site admin chooses the address, usually another site.
 				die();
 			}
 
@@ -1203,6 +1205,7 @@ class Restricted_Site_Access {
 	 * Handle Save Options for RSA Settings in Network Settings.
 	 */
 	public static function save_network_settings() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs on update_wpmu_options, after core checks the siteoptions nonce (wp-admin/network/settings.php).
 		$options = array(
 			'rsa_mode',
 			'blog_public',
@@ -1210,24 +1213,25 @@ class Restricted_Site_Access {
 		);
 
 		foreach ( $options as $option_name ) {
-			if ( ! isset( $_POST[ $option_name ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			if ( ! isset( $_POST[ $option_name ] ) ) {
 				continue;
 			}
 
 			switch ( $option_name ) {
 				case 'rsa_options':
-					$value = self::sanitize_options( wp_unslash( $_POST[ $option_name ] ) );  // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.VIP.ValidatedSanitizedInput.InputNotSanitized
+					$value = self::sanitize_options( wp_unslash( $_POST[ $option_name ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_options() sanitizes it.
 					break;
 				case 'blog_public':
-					$value = absint( $_POST[ $option_name ] ); // phpcs:ignore WordPress.Security.NonceVerification
+					$value = absint( $_POST[ $option_name ] );
 					break;
 				default:
-					$value = sanitize_key( $_POST[ $option_name ] ); // phpcs:ignore WordPress.Security.NonceVerification
+					$value = sanitize_key( $_POST[ $option_name ] );
 					break;
 			}
 
 			update_site_option( $option_name, $value );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -1435,7 +1439,7 @@ class Restricted_Site_Access {
 					return;
 				}
 			} elseif ( get_option( 'rsa_hide_page_cache_notice' ) ) {
-					return;
+				return;
 			}
 
 			$mode = self::get_network_mode();
@@ -2070,7 +2074,7 @@ class Restricted_Site_Access {
 				restore_current_blog();
 			}
 		} elseif ( ! get_option( 'rsa_activation_version', false ) && ! get_option( 'rsa_options', false ) ) {
-				update_option( 'rsa_activation_version', RSA_VERSION );
+			update_option( 'rsa_activation_version', RSA_VERSION );
 		}
 
 		if ( ! $network_active ) {
@@ -2098,7 +2102,7 @@ class Restricted_Site_Access {
 				restore_current_blog();
 			}
 		} elseif ( 2 === (int) get_option( 'blog_public' ) ) {
-				update_option( 'blog_public', 1 );
+			update_option( 'blog_public', 1 );
 		}
 	}
 
@@ -2188,7 +2192,7 @@ class Restricted_Site_Access {
 	 */
 	public static function get_client_ip_address() {
 		// REMOTE_ADDR IP address.
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__
+		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- The web server sets it, and responses are sent with no-cache headers when there is an allow list.
 		$remote_addr_header_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : false;
 
 		// Return if REMOTE_ADDR is not set.
@@ -2466,7 +2470,7 @@ class Restricted_Site_Access {
 		}
 
 		/*
-		 * Return if `$ip` not found.
+		 * Stop if the IP address isn't in the list.
 		 */
 		if ( -1 === $ip_index ) {
 			return new WP_Error( 'ip_address_does_not_exist', __( "The IP address doesn't exist.", 'restricted-site-access' ) );

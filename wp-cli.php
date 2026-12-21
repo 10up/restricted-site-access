@@ -1,4 +1,9 @@
-<?php // phpcs:disable WordPress.Files.FileName
+<?php
+/**
+ * WP-CLI commands for the plugin.
+ *
+ * @package Restricted_Site_Access
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
@@ -420,11 +425,8 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 		$ips_and_labels_array = array();
 		foreach ( $args as $item ) {
 			$fragments = explode( '=', $item );
-			/*
-			 * If the IP doesn't have a corressponding label,
-			 * then set label to '[null]:x', where 'x' is an
-			 * integer.
-			 */
+
+			// If the IP doesn't have a corresponding label, use an empty one.
 			if ( ! isset( $fragments[1] ) ) {
 				$fragments[1] = '';
 			}
