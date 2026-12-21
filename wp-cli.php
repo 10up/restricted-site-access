@@ -25,20 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Restricted_Site_Access_CLI extends WP_CLI_Command {
 
 	/**
-	 * Stored command positional arguments.
-	 *
-	 * @var array
-	 */
-	private $args;
-
-	/**
-	 * Stored command associative arguments.
-	 *
-	 * @var array
-	 */
-	private $assoc_args;
-
-	/**
 	 * Whether the command is operating on the network or a single site.
 	 *
 	 * @var bool
@@ -107,8 +93,8 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 * @subcommand set-mode
 	 * @alias mode
 	 *
-	 * @param array $args       Array with single value of what mode to set.
-	 * @param array $assoc_args Array with optional flags described above.
+	 * @param string[]             $args       Array with single value of what mode to set.
+	 * @param array<string, mixed> $assoc_args Array with optional flags described above.
 	 * @return void
 	 */
 	public function set_mode( $args, $assoc_args ) {
@@ -116,7 +102,7 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 		$mode = $args[0];
 
 		// Sets up and gets options.
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 		$options = $this->get_options();
 
 		// Gets the current setting.
@@ -236,7 +222,7 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 				$success_msg = sprintf(
 					/* translators: %s: "Site" or "Network". %s: Page title. */
 					__( '%%s showing visitors page "%s"', 'restricted-site-access' ),
-					get_the_title( $page )
+					get_the_title( $updated_options['page'] )
 				);
 				break;
 			default:
@@ -274,7 +260,8 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand set-network-mode
 	 *
-	 * @param array $args       Array with single value of what mode to set.
+	 * @param string[] $args Array with single value of what mode to set.
+	 * @return void
 	 */
 	public function set_network_mode( $args ) {
 		if ( ! RSA_IS_NETWORK ) {
@@ -339,11 +326,12 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand ip-list
 	 *
-	 * @param array $args       Positional arguments. Not used.
-	 * @param array $assoc_args Array with format value.
+	 * @param string[]             $args       Positional arguments. Not used.
+	 * @param array<string, mixed> $assoc_args Array with format value.
+	 * @return void
 	 */
 	public function ip_list( $args, $assoc_args ) {
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 
 		$show_labels = WP_CLI\Utils\get_flag_value( $assoc_args, 'include-labels', false );
 		$no_config   = WP_CLI\Utils\get_flag_value( $assoc_args, 'exclude-config', false );
@@ -393,11 +381,12 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand ip-add
 	 *
-	 * @param array $args       List of IPs to whitelist.
-	 * @param array $assoc_args Optional flags.
+	 * @param string[]             $args       List of IPs to whitelist.
+	 * @param array<string, mixed> $assoc_args Optional flags.
+	 * @return void
 	 */
 	public function ip_add( $args, $assoc_args ) {
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 
 		/*
 		 * The input arguments can be of the form:
@@ -543,11 +532,12 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand ip-remove
 	 *
-	 * @param array $args       List of IPs to blacklist.
-	 * @param array $assoc_args Optional flags.
+	 * @param string[]             $args       List of IPs to blacklist.
+	 * @param array<string, mixed> $assoc_args Optional flags.
+	 * @return void
 	 */
 	public function ip_remove( $args, $assoc_args ) {
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 
 		// Validate the IP addresses.
 		$valid_ips = array_filter( $args, array( 'Restricted_Site_Access', 'is_ip' ) );
@@ -623,11 +613,12 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand ip-update
 	 *
-	 * @param array $args       IP to update.
-	 * @param array $assoc_args Optional flags.
+	 * @param string[]             $args       IP to update.
+	 * @param array<string, mixed> $assoc_args Optional flags.
+	 * @return void
 	 */
 	public function ip_update( $args, $assoc_args ) {
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 
 		if ( 0 === count( $assoc_args ) ) {
 			\WP_CLI::error( __( 'Provide the arguments to update.', 'restricted-site-access' ) );
@@ -676,11 +667,12 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @subcommand ip-set
 	 *
-	 * @param array $args       List of IPs to set.
-	 * @param array $assoc_args Optional flags.
+	 * @param string[]             $args       List of IPs to set.
+	 * @param array<string, mixed> $assoc_args Optional flags.
+	 * @return void
 	 */
 	public function ip_set( $args, $assoc_args ) {
-		$this->setup( $args, $assoc_args );
+		$this->setup( $assoc_args );
 
 		// Validate the IP addresses.
 		$valid_ips = array_filter( $args, array( 'Restricted_Site_Access', 'is_ip' ) );
@@ -704,14 +696,10 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	/**
 	 * Sets up the instance correctly.
 	 *
-	 * @param array $args       Array with positional arguments.
-	 * @param array $assoc_args Array with associative arguments.
+	 * @param array<string, mixed> $assoc_args Array with associative arguments.
 	 * @return void
 	 */
-	private function setup( $args = array(), $assoc_args = array() ) {
-		$this->args       = $args;
-		$this->assoc_args = $assoc_args;
-
+	private function setup( $assoc_args ) {
 		$is_network = WP_CLI\Utils\get_flag_value( $assoc_args, 'network', false );
 		if ( $is_network && ! RSA_IS_NETWORK ) {
 			WP_CLI::error( __( 'Cannot get network settings when plugin not activated on network.', 'restricted-site-access' ) );
@@ -723,7 +711,7 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	/**
 	 * Gets plugin options, either from the network or specified site.
 	 *
-	 * @return array Array of options from database.
+	 * @return array<string, mixed> Array of options from database.
 	 */
 	private function get_options() {
 		return Restricted_Site_Access::get_options( $this->is_network );
@@ -734,7 +722,7 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	 *
 	 * @param bool $include_config Whether to include the config file IPs. Default true.
 	 * @param bool $include_labels Whether to include the comments. Default false.
-	 * @return array
+	 * @return array<int|string, string>
 	 */
 	private function get_current_ips( $include_config = true, $include_labels = false ) {
 		return Restricted_Site_Access::get_ips( $include_config, $include_labels );
@@ -743,8 +731,8 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 	/**
 	 * Updates options, potentially on the site.
 	 *
-	 * @param array $new_options Array of unsanitized options to save.
-	 * @return array             The newly set options.
+	 * @param array<string, mixed> $new_options Array of unsanitized options to save.
+	 * @return array<string, mixed> The newly set options.
 	 */
 	private function update_options( $new_options ) {
 		$options           = wp_parse_args( $new_options, $this->get_options() );

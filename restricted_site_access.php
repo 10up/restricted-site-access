@@ -78,7 +78,7 @@ class Restricted_Site_Access {
 	/**
 	 * Plugin options.
 	 *
-	 * @var array $rsa_options The plugin options.
+	 * @var array<string, mixed>|null $rsa_options The plugin options.
 	 */
 	private static $rsa_options;
 
@@ -92,14 +92,14 @@ class Restricted_Site_Access {
 	/**
 	 * Settings fields.
 	 *
-	 * @var array $fields The plugin settings fields.
+	 * @var array<string, array{default: mixed, label: string, field: string}>|null $fields The plugin settings fields.
 	 */
 	private static $fields;
 
 	/**
 	 * Settings fields that should always be visible.
 	 *
-	 * @var array $always_visible_fields The plugin settings fields that should always be visible.
+	 * @var array<string, array{default: mixed, label: string, field: string}>|null $always_visible_fields The plugin settings fields that should always be visible.
 	 */
 	private static $always_visible_fields;
 
@@ -131,6 +131,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Handles registering hooks that initialize this plugin.
+	 *
+	 * @return void
 	 */
 	public static function add_actions() {
 		self::$basename = plugin_basename( __FILE__ );
@@ -163,6 +165,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Populates the fields array with the field information.
+	 *
+	 * @return void
 	 */
 	public static function populate_fields() {
 		self::populate_fields_array();
@@ -250,6 +254,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Ajax handler for dismissing the network controlled settings notice.
+	 *
+	 * @return void
 	 */
 	public static function ajax_notice_dismiss() {
 
@@ -257,17 +263,14 @@ class Restricted_Site_Access {
 		if ( ! defined( 'PHP_UNIT_TESTS_ENV' ) ) {
 			if ( ! check_ajax_referer( 'rsa_admin_nonce', 'nonce', false ) ) {
 				wp_send_json_error();
-				exit;
 			}
 
 			if ( RSA_IS_NETWORK ) {
 				if ( ! is_super_admin() ) {
 					wp_send_json_error();
-					exit;
 				}
 			} elseif ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error();
-				exit;
 			}
 		}
 		// @codeCoverageIgnoreEnd
@@ -288,6 +291,7 @@ class Restricted_Site_Access {
 	 * Set RSA defaults for a new site.
 	 *
 	 * @param WP_Site|int $new_site New site object or ID.
+	 * @return void
 	 */
 	public static function set_defaults( $new_site ) {
 		$new_site = get_site( $new_site );
@@ -322,6 +326,8 @@ class Restricted_Site_Access {
 	 * Populate Restricted_Site_Access::$fields with internationalization-ready field information.
 	 *
 	 * @codeCoverageIgnore
+	 *
+	 * @return void
 	 */
 	protected static function populate_fields_array() {
 		self::$fields = array(
@@ -390,6 +396,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Get current plugin network mode
+	 *
+	 * @return string
 	 */
 	private static function get_network_mode() {
 		/*
@@ -412,6 +420,7 @@ class Restricted_Site_Access {
 	 * Populate the option with defaults.
 	 *
 	 * @param boolean $network Whether this is a network install. Default false.
+	 * @return array<string, mixed>
 	 */
 	public static function get_options( $network = false ) {
 		if ( $network ) {
@@ -440,6 +449,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Determine if site should be restricted
+	 *
+	 * @return bool
 	 */
 	protected static function is_restricted() {
 		$mode = self::get_network_mode();
@@ -519,7 +530,7 @@ class Restricted_Site_Access {
 	 *
 	 * @param \WP $wp The WP instance object.
 	 *
-	 * @return boolean
+	 * @return string The request URI, or an empty string.
 	 */
 	public static function get_request_uri( $wp ) {
 		if ( ! $wp instanceof \WP ) {
@@ -546,6 +557,8 @@ class Restricted_Site_Access {
 	 *
 	 * @param \WP $wp WordPress request.
 	 * @codeCoverageIgnore
+	 *
+	 * @return void
 	 */
 	public static function restrict_access( $wp ) {
 		$results = self::restrict_access_check( $wp );
@@ -596,7 +609,7 @@ class Restricted_Site_Access {
 
 			// Don't die during unit tests.
 			if ( ! empty( $results['die_message'] ) && ! defined( 'PHP_UNIT_TESTS_ENV' ) ) {
-				wp_die( wp_kses_post( $results['die_message'] ), esc_html( $results['die_title'] ), array( 'response' => esc_html( $results['die_code'] ) ) );
+				wp_die( wp_kses_post( $results['die_message'] ), esc_html( $results['die_title'] ), array( 'response' => absint( $results['die_code'] ) ) );
 			}
 		}
 	}
@@ -610,8 +623,8 @@ class Restricted_Site_Access {
 	 *
 	 * Runs on the `wp_headers` filter.
 	 *
-	 * @param array $headers The headers to be sent.
-	 * @return array The headers to be sent, possibly with no-cache headers added.
+	 * @param array<string, string> $headers The headers to be sent.
+	 * @return array<string, string> The headers to be sent, possibly with no-cache headers added.
 	 */
 	public static function maybe_add_no_cache_headers( $headers ) {
 		$options_ips = (array) self::get_options()['allowed'];
@@ -651,7 +664,7 @@ class Restricted_Site_Access {
 	 * @since 7.6.4
 	 *
 	 * @param \WP $wp The WordPress request object.
-	 * @return array {
+	 * @return array<string, mixed> {
 	 *     The response to send.
 	 *
 	 *     @type int   $status  HTTP status code.
@@ -706,9 +719,9 @@ class Restricted_Site_Access {
 	 *
 	 * @since 7.6.4
 	 *
-	 * @param mixed $response Filtered response.
-	 * @param array $fallback Default response.
-	 * @return array Response with an error status, an array body and array headers.
+	 * @param mixed                $response Filtered response.
+	 * @param array<string, mixed> $fallback Default response.
+	 * @return array<string, mixed> Response with an error status, an array body and array headers.
 	 */
 	public static function validate_rest_response( $response, $fallback ) {
 		if ( ! is_array( $response ) ) {
@@ -730,7 +743,8 @@ class Restricted_Site_Access {
 	 * @since 7.6.4
 	 * @codeCoverageIgnore
 	 *
-	 * @param array $response Response from get_rest_response().
+	 * @param array<string, mixed> $response Response from get_rest_response().
+	 * @return void
 	 */
 	private static function send_rest_response( $response ) {
 		foreach ( $response['headers'] as $name => $value ) {
@@ -753,8 +767,8 @@ class Restricted_Site_Access {
 	/**
 	 * Determine whether page should be restricted at point of request.
 	 *
-	 * @param \WP $wp WordPress The main WP request.
-	 * @return array              List of URL and code, a die message, or a REST response, otherwise empty.
+	 * @param \WP $wp The main WP request.
+	 * @return array<string, mixed>|null URL and code, a die message, or a REST response. Null when access is allowed.
 	 */
 	public static function restrict_access_check( $wp ) {
 		self::$rsa_options = self::get_options();
@@ -765,12 +779,12 @@ class Restricted_Site_Access {
 
 		// Check to see if we're activating new user.
 		if ( 'wp-activate.php' === $request_uri ) {
-			return;
+			return null;
 		}
 
 		// Check to see if it's _not_ restricted.
 		if ( apply_filters( 'restricted_site_access_is_restricted', $is_restricted, $wp ) === false ) {
-			return;
+			return null;
 		}
 
 		$allowed_ips = self::get_config_ips();
@@ -802,7 +816,7 @@ class Restricted_Site_Access {
 					 * @param string $allowed_ip The matched masked IP address.
 					 */
 					do_action( 'restrict_site_access_ip_match', $remote_ip, $allowed_ip );
-					return;
+					return null;
 				}
 			}
 		}
@@ -867,7 +881,7 @@ class Restricted_Site_Access {
 							(int) get_option( 'page_on_front' ) === (int) self::$rsa_options['page']
 						)
 					) {
-						return;
+						return null;
 					}
 
 					self::$rsa_options['redirect_url'] = get_permalink( $page->ID );
@@ -929,6 +943,8 @@ class Restricted_Site_Access {
 	 * Ensure the user has access to the blog attempting to be accessed.
 	 *
 	 * This method borrows from core's _access_denied_splash() for multi-site installs.
+	 *
+	 * @return void
 	 */
 	public static function validate_blog_access() {
 		if ( ! is_multisite() || ! is_user_logged_in() ) {
@@ -975,6 +991,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Admin only hooks
+	 *
+	 * @return void
 	 */
 	public static function admin_init() {
 		// customize privacy message.
@@ -1057,6 +1075,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Show a notice if the settings are enforced.
+	 *
+	 * @return void
 	 */
 	public static function settings_section_restricted_site_access() {
 		if ( ! self::is_enforced() ) {
@@ -1077,6 +1097,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Show RSA Settings in Network Settings
+	 *
+	 * @return void
 	 */
 	public static function show_network_settings() {
 		$mode                = self::get_network_mode();
@@ -1203,6 +1225,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Handle Save Options for RSA Settings in Network Settings.
+	 *
+	 * @return void
 	 */
 	public static function save_network_settings() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Runs on update_wpmu_options, after core checks the siteoptions nonce (wp-admin/network/settings.php).
@@ -1264,6 +1288,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Enqueue Settings page scripts.
+	 *
+	 * @return void
 	 */
 	public static function enqueue_settings_script() {
 		$current_screen = get_current_screen();
@@ -1302,6 +1328,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Enqueue wp-admin scripts.
+	 *
+	 * @return void
 	 */
 	public static function enqueue_admin_script() {
 		$current_screen = get_current_screen();
@@ -1352,13 +1380,15 @@ class Restricted_Site_Access {
 
 	/**
 	 * Loads needed scripts and assets on the Reading page
+	 *
+	 * @return void
 	 */
 	public static function load_options_page() {
 		self::enqueue_settings_script();
 
 		add_action( 'admin_notices', array( __CLASS__, 'admin_notice' ) );
 		add_action( 'admin_head', array( __CLASS__, 'admin_head' ) );
-		add_action( 'admin_body_class', array( __CLASS__, 'admin_body_class' ) );
+		add_filter( 'admin_body_class', array( __CLASS__, 'admin_body_class' ) );
 
 		add_filter( 'wp_dropdown_pages', array( __CLASS__, 'filter_page_dropdown' ), 10, 2 );
 
@@ -1367,13 +1397,15 @@ class Restricted_Site_Access {
 
 	/**
 	 * Load needed scripts and assets on Network Settings page
+	 *
+	 * @return void
 	 */
 	public static function load_network_settings_page() {
 		self::enqueue_settings_script();
 
 		self::$rsa_options = self::get_options( true );
 
-		add_action( 'admin_body_class', array( __CLASS__, 'admin_body_class' ) );
+		add_filter( 'admin_body_class', array( __CLASS__, 'admin_body_class' ) );
 		add_action( 'admin_head', array( __CLASS__, 'admin_head' ) );
 		add_action( 'wpmu_options', array( __CLASS__, 'show_network_settings' ) );
 		add_action( 'update_wpmu_options', array( __CLASS__, 'save_network_settings' ) );
@@ -1381,6 +1413,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Customize admin notices to ensure user completes restriction setup properly
+	 *
+	 * @return void
 	 */
 	public static function admin_notice() {
 		if ( empty( self::$rsa_options['approach'] ) ) {
@@ -1408,6 +1442,8 @@ class Restricted_Site_Access {
 	 * `restricted_site_access_show_page_cache_notice` filter.
 	 *
 	 * @since 7.6.0
+	 *
+	 * @return bool
 	 */
 	public static function show_page_cache_notification() {
 		// If WP_CACHE is on, show the notification.
@@ -1429,6 +1465,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Display a warning notice if page caching is enabled.
+	 *
+	 * @return void
 	 */
 	public static function page_cache_notice() {
 		$show_notification = self::show_page_cache_notification();
@@ -1475,6 +1513,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Add RSA help tab and a tiny amount of CSS to Reading options.
+	 *
+	 * @return void
 	 */
 	public static function admin_head() {
 		$screen  = get_current_screen();
@@ -1578,6 +1618,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Add a new choice to the privacy selector.
+	 *
+	 * @return void
 	 */
 	public static function blog_privacy_selector() {
 		global $wp;
@@ -1614,9 +1656,9 @@ class Restricted_Site_Access {
 	/**
 	 * Sanitize RSA options.
 	 *
-	 * @param array $input The options to sanitize.
+	 * @param array<string, mixed> $input The options to sanitize.
 	 *
-	 * @return array Sanitized input
+	 * @return array<string, mixed> Sanitized input
 	 */
 	public static function sanitize_options( $input ) {
 		$new_input             = array();
@@ -1661,6 +1703,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Fieldset for choosing restriction handling.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_handling() {
 		if ( ! isset( self::$rsa_options['approach'] ) ) {
@@ -1690,6 +1734,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Fieldset for managing allowed IP addresses.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_allowed() {
 		?>
@@ -1789,6 +1835,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for custom message.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_message() {
 		if ( empty( self::$rsa_options['message'] ) ) {
@@ -1819,6 +1867,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for redirection.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_redirect() {
 		if ( ! isset( self::$rsa_options['redirect_url'] ) ) {
@@ -1833,6 +1883,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for redirect path option.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_redirect_path() {
 		if ( ! isset( self::$rsa_options['redirect_path'] ) ) {
@@ -1852,6 +1904,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for specifying redirect code.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_redirect_code() {
 		if ( empty( self::$rsa_options['head_code'] ) ) {
@@ -1870,6 +1924,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for choosing a page to redirect to.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_rsa_page() {
 		if ( ! isset( self::$rsa_options['page'] ) ) {
@@ -1891,8 +1947,8 @@ class Restricted_Site_Access {
 	/**
 	 * Filters the page dropdown to display text if no pages are found.
 	 *
-	 * @param string $html The HTML to be output by wp_dropdown_pages.
-	 * @param array  $args Array of arguments for wp_dropdown_pages.
+	 * @param string               $html The HTML to be output by wp_dropdown_pages.
+	 * @param array<string, mixed> $args Array of arguments for wp_dropdown_pages.
 	 * @return string      Dropdown HTML, or text saying no pages are found.
 	 */
 	public static function filter_page_dropdown( $html, $args ) {
@@ -1909,6 +1965,8 @@ class Restricted_Site_Access {
 
 	/**
 	 * Field for choosing user roles to hide admin bar.
+	 *
+	 * @return void
 	 */
 	public static function settings_field_hide_admin_bar_roles() {
 		if ( RSA_IS_NETWORK && 'enforce' === self::get_network_mode() ) {
@@ -1944,12 +2002,13 @@ class Restricted_Site_Access {
 	 * Validate IP address entry on demand (AJAX).
 	 *
 	 * @codeCoverageIgnore
+	 *
+	 * @return void
 	 */
 	public static function ajax_rsa_ip_check() {
 
 		if ( ! check_ajax_referer( 'rsa_admin_nonce', 'nonce', false ) ) {
 			wp_send_json_error();
-			exit;
 		}
 
 		if ( ! isset( $_POST['ip_address'] ) ) {
@@ -1985,7 +2044,7 @@ class Restricted_Site_Access {
 	/**
 	 * Gets an array of valid IP addresses from constant.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public static function get_config_ips() {
 		if ( ! defined( 'RSA_IP_WHITELIST' ) || ! RSA_IP_WHITELIST ) {
@@ -2038,9 +2097,9 @@ class Restricted_Site_Access {
 	/**
 	 * Add settings link directing user to privacy page on plug-in page.
 	 *
-	 * @param array $links Array of links for plugin actions.
+	 * @param string[] $links Array of links for plugin actions.
 	 *
-	 * @return array
+	 * @return string[]
 	 */
 	public static function plugin_action_links( $links ) {
 		$links[] = sprintf(
@@ -2056,6 +2115,7 @@ class Restricted_Site_Access {
 	 * Activation of plugin: upgrades old versions, immediately sets privacy.
 	 *
 	 * @param boolean $network_active Whether the plugin network active.
+	 * @return void
 	 */
 	public static function activation( $network_active ) {
 		// For new or non-configured installs, store the RSA version.
@@ -2065,7 +2125,7 @@ class Restricted_Site_Access {
 
 			foreach ( $sites as $site ) {
 				// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only used to get/set options/change DB prefix.
-				switch_to_blog( $site->blog_id );
+				switch_to_blog( $site->id );
 
 				if ( ! get_option( 'rsa_activation_version', false ) && ! get_option( 'rsa_options', false ) ) {
 					update_option( 'rsa_activation_version', RSA_VERSION );
@@ -2086,6 +2146,7 @@ class Restricted_Site_Access {
 	 * Restore privacy option to default value upon deactivating.
 	 *
 	 * @param boolean $network_active Whether the plugin network active.
+	 * @return void
 	 */
 	public static function deactivation( $network_active ) {
 		if ( $network_active ) {
@@ -2093,7 +2154,7 @@ class Restricted_Site_Access {
 
 			foreach ( $sites as $site ) {
 				// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only used to get/set options/change DB prefix.
-				switch_to_blog( $site->blog_id );
+				switch_to_blog( $site->id );
 
 				if ( 2 === (int) get_option( 'blog_public' ) ) {
 					update_option( 'blog_public', 1 );
@@ -2110,6 +2171,7 @@ class Restricted_Site_Access {
 	 * Determine if plugin is network activated.
 	 *
 	 * @param string $plugin The plugin slug to check.
+	 * @return bool
 	 */
 	public static function is_network( $plugin ) {
 
@@ -2317,7 +2379,7 @@ class Restricted_Site_Access {
 	 *
 	 * @param bool $include_config Whether to include the config file IPs. Default true.
 	 * @param bool $include_labels Whether to include the comments. Default false.
-	 * @return array
+	 * @return array<int|string, string> IP addresses, keyed by label when labels are included.
 	 */
 	public static function get_ips( $include_config = true, $include_labels = false ) {
 		self::$rsa_options = self::get_options();
@@ -2349,7 +2411,8 @@ class Restricted_Site_Access {
 	 * or labels can be used as array indices
 	 * array( 'labelone' => '192.168.0.1', 'labeltwo' => '192.168.0.2' )
 	 *
-	 * @param  string|array $ips list of IPs to add.
+	 * @param string|array<int|string, string> $ips List of IPs to add.
+	 * @return void
 	 */
 	public static function add_ips( $ips ) {
 		if ( is_null( self::$rsa_options ) ) {
@@ -2394,7 +2457,8 @@ class Restricted_Site_Access {
 	 *      )
 	 * );
 	 *
-	 * @param array $ip_label_pair Array of IP-Label pair.
+	 * @param array<int|string, string> $ip_label_pair Array of IP-Label pair.
+	 * @return void
 	 */
 	public static function append_ips( $ip_label_pair = array() ) {
 		if ( is_null( self::$rsa_options ) ) {
@@ -2440,7 +2504,7 @@ class Restricted_Site_Access {
 	 * @param boolean|string $new_ip    The new IP address that will replace $ip.
 	 * @param boolean|string $new_label The new label that will replace the label of $ip.
 	 *
-	 * @return integer
+	 * @return true|WP_Error True on success, or an error.
 	 */
 	public static function update_ip_or_label( $ip = false, $new_ip = false, $new_label = false ) {
 		if ( is_null( self::$rsa_options ) ) {
@@ -2519,7 +2583,8 @@ class Restricted_Site_Access {
 	 * '192.168.0.1'
 	 * array( '192.168.0.1', '192.168.0.2' )
 	 *
-	 * @param  string|array $ips list of IPs to remove.
+	 * @param string|string[] $ips List of IPs to remove.
+	 * @return void
 	 */
 	public static function remove_ips( $ips ) {
 		if ( is_null( self::$rsa_options ) ) {
@@ -2551,7 +2616,8 @@ class Restricted_Site_Access {
 	 * Set IPs programmatically
 	 * Same syntax as add_ips(), but this replaces existing IPs and comments.
 	 *
-	 * @param  string|array $ips list of IPs to set as default IPs.
+	 * @param string|array<int|string, string> $ips List of IPs to set as default IPs.
+	 * @return void
 	 */
 	public static function set_ips( $ips ) {
 		if ( is_null( self::$rsa_options ) ) {
@@ -2618,6 +2684,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 /**
  * Uninstall routine for the plugin
+ *
+ * @return void
  */
 function restricted_site_access_uninstall() {
 	if ( RSA_IS_NETWORK ) {
@@ -2629,7 +2697,7 @@ function restricted_site_access_uninstall() {
 
 		foreach ( $sites as $site ) {
 			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.switch_to_blog_switch_to_blog -- Only used to get/set options/change DB prefix.
-			switch_to_blog( $site->blog_id );
+			switch_to_blog( $site->id );
 
 			if ( 2 === (int) get_option( 'blog_public' ) ) {
 				update_option( 'blog_public', 1 );
