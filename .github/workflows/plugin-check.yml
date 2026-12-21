@@ -47,3 +47,10 @@ jobs:
         with:
           build-dir: plugin-package/${{ github.event.repository.name }}
           slug: restricted-site-access
+          # missing_composer_json_file: the zip ships vendor/ (Composer autoloader and IP library) but not composer.json, which .distignore leaves out.
+          # NonPrefixedHooknameFound: public rsa_* and restrict_site_access_* hooks. PHPCS checks the plugin's own prefixes.
+          # NonPrefixedNamespaceFound: RSA_Validator, the bundled compatibility library's namespace.
+          ignore-codes: |
+            missing_composer_json_file
+            WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+            WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound
