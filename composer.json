@@ -14,16 +14,16 @@
 	"require-dev": {
 		"automattic/vipwpcs": "^3.1",
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
-		"php-stubs/wp-cli-stubs": "^2.12",
+		"php-stubs/wp-cli-stubs": "^3.0",
 		"phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
 		"phpstan/extension-installer": "^1.4",
 		"phpstan/phpstan": "^2.3.5",
 		"phpstan/phpstan-deprecation-rules": "^2.0.7",
 		"phpstan/phpstan-phpunit": "^2.1.7",
-		"phpunit/phpunit": "9.6.33",
+		"phpunit/phpunit": "^9.6",
 		"szepeviktor/phpstan-wordpress": "^2.0.5",
 		"wp-coding-standards/wpcs": "^3.4",
-		"wp-phpunit/wp-phpunit": "^7.1@stable",
+		"wp-phpunit/wp-phpunit": "^7.2",
 		"yoast/phpunit-polyfills": "^4.0"
 	},
 	"scripts": {
