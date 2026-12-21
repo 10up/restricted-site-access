@@ -12,18 +12,17 @@
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require-dev": {
+		"automattic/vipwpcs": "^3.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+		"phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
 		"phpunit/phpunit": "9.6.33",
-		"yoast/phpunit-polyfills": "^4.0",
-		"wp-coding-standards/wpcs": "^3.0",
-		"automattic/vipwpcs": "^3.0",
-		"phpcompatibility/phpcompatibility-wp": "^3.0@dev",
-		"wp-phpunit/wp-phpunit": "^7.1@stable"
+		"wp-coding-standards/wpcs": "^3.4",
+		"wp-phpunit/wp-phpunit": "^7.1@stable",
+		"yoast/phpunit-polyfills": "^4.0"
 	},
 	"scripts": {
-		"test": "phpunit",
-		"test:acceptance": "wpacceptance run",
-		"lint": "phpcs --extensions=php -s .",
-		"lint-fix": "phpcbf --extensions=php .",
+		"format": "phpcbf --standard=phpcs.xml.dist",
+		"lint": "phpcs --standard=phpcs.xml.dist",
 		"post-install-cmd": [
 			"./10up-lib/wp-compat-validation-tool/replace-namespace.sh RSA_Validator restricted-site-access"
 		],
@@ -32,12 +31,16 @@
 		]
 	},
 	"minimum-stability": "dev",
+	"prefer-stable": true,
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"composer/installers": true
 		},
-		"platform-check": false
+		"platform-check": false,
+		"platform": {
+			"php": "8.2"
+		}
 	},
 	"require": {
 		"10up/wp-compat-validation-tool": "0.4.0",
@@ -46,7 +49,9 @@
 	},
 	"extra": {
 		"installer-paths": {
-			"./{$name}/": ["10up/wp-compat-validation-tool"]
+			"./{$name}/": [
+				"10up/wp-compat-validation-tool"
+			]
 		}
 	}
 }
