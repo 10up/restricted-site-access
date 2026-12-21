@@ -5,7 +5,7 @@
  * @package Restricted_Site_Access
  */
 
-class Restricted_Site_Access_Test_IP_Management extends WP_UnitTestCase {
+class IpManagementTest extends WP_UnitTestCase {
 
 	/**
 	 * Reset the private static $rsa_options property so append_ips() re-reads

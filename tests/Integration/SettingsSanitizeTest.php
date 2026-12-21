@@ -9,7 +9,7 @@
  * Saving `rsa_options` runs the registered sanitize callback; these tests save
  * through update_option() the way the Reading settings screen does.
  */
-class Restricted_Site_Access_Test_Settings_Sanitize extends WP_UnitTestCase {
+class SettingsSanitizeTest extends WP_UnitTestCase {
 
 	/**
 	 * Register the setting and its sanitize callback, as the admin does on admin_init.

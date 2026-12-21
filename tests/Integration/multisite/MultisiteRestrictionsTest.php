@@ -1,6 +1,6 @@
 <?php
 
-class Restricted_Site_Access_Test_Multisite_Restrictions extends WP_UnitTestCase {
+class MultisiteRestrictionsTest extends WP_UnitTestCase {
 
 	use PrivateAccess;
 

@@ -1,6 +1,6 @@
 <?php
 
-class Restricted_Site_Access_Test_Admin extends WP_UnitTestCase {
+class AdminTest extends WP_UnitTestCase {
 
 	/**
 	 * Boolean that shows if RSA instance is loaded.
