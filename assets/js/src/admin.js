@@ -1,5 +1,3 @@
-import 'jquery-ui-dialog';
-
 /**
  * 10up
  * http://10up.com

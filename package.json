@@ -15,7 +15,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@wordpress/dependency-extraction-webpack-plugin": "7.2.0",
     "@wordpress/e2e-test-utils-playwright": "3.3.0",
     "@wordpress/env": "12.2.0",
     "@wordpress/scripts": "37.3.0"
