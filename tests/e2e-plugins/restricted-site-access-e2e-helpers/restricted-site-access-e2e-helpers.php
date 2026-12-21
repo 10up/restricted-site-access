@@ -5,7 +5,7 @@
  * Version: 0.1.0
  *
  * Lives at tests/e2e-plugins/restricted-site-access-e2e-helpers/restricted-site-access-e2e-helpers.php.
- * Kept out of the release package by the /tests entry in .distignore and .gitattributes.
+ * Kept out of the release package by the /tests entry in .distignore.
  *
  * @package RestrictedSiteAccess
  */
