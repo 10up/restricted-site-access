@@ -263,11 +263,9 @@ class Restricted_Site_Access {
 					wp_send_json_error();
 					exit;
 				}
-			} else {
-				if ( ! current_user_can( 'manage_options' ) ) {
+			} elseif ( ! current_user_can( 'manage_options' ) ) {
 					wp_send_json_error();
 					exit;
-				}
 			}
 		}
 		// @codeCoverageIgnoreEnd
@@ -1432,15 +1430,12 @@ class Restricted_Site_Access {
 		$show_notification = self::show_page_cache_notification();
 
 		if ( $show_notification ) {
-
 			if ( RSA_IS_NETWORK ) {
 				if ( get_site_option( 'rsa_hide_page_cache_notice' ) ) {
 					return;
 				}
-			} else {
-				if ( get_option( 'rsa_hide_page_cache_notice' ) ) {
+			} elseif ( get_option( 'rsa_hide_page_cache_notice' ) ) {
 					return;
-				}
 			}
 
 			$mode = self::get_network_mode();
@@ -1648,7 +1643,6 @@ class Restricted_Site_Access {
 		// Sanitize hide admin bar roles.
 		$new_input['hide_admin_bar_roles'] = array();
 		if ( ! empty( $input['hide_admin_bar_roles'] ) && is_array( $input['hide_admin_bar_roles'] ) ) {
-
 			$wp_roles   = wp_roles();
 			$role_names = array_keys( $wp_roles->roles );
 			foreach ( $input['hide_admin_bar_roles'] as $role ) {
@@ -2075,10 +2069,8 @@ class Restricted_Site_Access {
 
 				restore_current_blog();
 			}
-		} else {
-			if ( ! get_option( 'rsa_activation_version', false ) && ! get_option( 'rsa_options', false ) ) {
+		} elseif ( ! get_option( 'rsa_activation_version', false ) && ! get_option( 'rsa_options', false ) ) {
 				update_option( 'rsa_activation_version', RSA_VERSION );
-			}
 		}
 
 		if ( ! $network_active ) {
@@ -2105,10 +2097,8 @@ class Restricted_Site_Access {
 
 				restore_current_blog();
 			}
-		} else {
-			if ( 2 === (int) get_option( 'blog_public' ) ) {
+		} elseif ( 2 === (int) get_option( 'blog_public' ) ) {
 				update_option( 'blog_public', 1 );
-			}
 		}
 	}
 

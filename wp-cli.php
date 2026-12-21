@@ -163,7 +163,6 @@ class Restricted_Site_Access_CLI extends WP_CLI_Command {
 		// Login mode. Simple!
 		if ( 'login' === $mode ) {
 			$options['approach'] = 1;
-
 		} elseif ( 'redirect' === $mode ) {
 			$url = WP_CLI\Utils\get_flag_value( $assoc_args, 'redirect' );
 			if ( ! $url ) {
