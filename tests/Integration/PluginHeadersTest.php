@@ -33,8 +33,8 @@ class PluginHeadersTest extends TestCase {
 		'Stable tag'        => self::REQUIRED,
 		'License'           => self::REQUIRED,
 		'License URI'       => self::OPTIONAL,
-		'Requires at least' => self::REQUIRED, // Opinionated: Allows out of release cycle bumps.
-		'Requires PHP'      => self::REQUIRED, // Opinionated: Allows out of release cycle bumps.
+		'Requires at least' => self::FORBIDDEN,
+		'Requires PHP'      => self::FORBIDDEN,
 
 		// Plugin file headers that do not belong in the readme.
 		'Plugin Name'       => self::FORBIDDEN,
@@ -75,8 +75,8 @@ class PluginHeadersTest extends TestCase {
 		'Tags'              => self::FORBIDDEN,
 		'Donate link'       => self::FORBIDDEN,
 		'Stable tag'        => self::FORBIDDEN,
-		'Requires PHP'      => self::FORBIDDEN, // Opinionated: Allows out of release cycle bumps.
-		'Requires at least' => self::FORBIDDEN, // Opinionated: Allows out of release cycle bumps.
+		'Requires PHP'      => self::REQUIRED,
+		'Requires at least' => self::REQUIRED,
 
 		/*
 		 * Opinionated: Allowed by the spec.
@@ -409,7 +409,7 @@ class PluginHeadersTest extends TestCase {
 	}
 
 	/**
-	 * Test that the minimum WordPress version in readme matches the test workflow matrix.
+	 * Test that the minimum WordPress version in the plugin file matches the test workflow matrix.
 	 */
 	public function test_minimum_wordpress_version_matches_test_workflow() {
 		$workflow_file = self::PLUGIN_ROOT_DIR . '/.github/workflows/test.yml';
@@ -425,12 +425,12 @@ class PluginHeadersTest extends TestCase {
 		preg_match_all( $pattern, $workflow_contents, $workflow_matches );
 		$this->assertCount( 2, $workflow_matches[1], 'Unable to parse the minimum WordPress version from both "wp" matrix entries (PHPUnit and E2E) in test.yml.' );
 
-		// Get the minimum WordPress version from the readme.
-		$this->assertArrayHasKey( 'Requires at least', self::$defined_readme_headers, "The readme.txt header 'Requires at least' is missing." );
-		$readme_min_wp = self::$defined_readme_headers['Requires at least'];
+		// Get the minimum WordPress version from the plugin file.
+		$this->assertArrayHasKey( 'Requires at least', self::$defined_plugin_headers, "The plugin file header 'Requires at least' is missing." );
+		$plugin_min_wp = self::$defined_plugin_headers['Requires at least'];
 
 		foreach ( $workflow_matches[1] as $workflow_min_wp ) {
-			$this->assertSame( $readme_min_wp, $workflow_min_wp, "Minimum WordPress version mismatch between test.yml ({$workflow_min_wp}) and readme.txt Requires at least ({$readme_min_wp})." );
+			$this->assertSame( $plugin_min_wp, $workflow_min_wp, "Minimum WordPress version mismatch between test.yml ({$workflow_min_wp}) and the plugin file's Requires at least ({$plugin_min_wp})." );
 		}
 	}
 
