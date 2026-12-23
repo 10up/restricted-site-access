@@ -8,10 +8,10 @@
 use PHPUnit\Framework\TestCase;
 
 /**
- * The PluginHeadersTests class tests the plugin headers are in sync and located in the correct files.
+ * The PluginHeadersTest class tests the plugin headers are in sync and located in the correct files.
  * @group meta
  */
-class PluginHeadersTests extends TestCase {
+class PluginHeadersTest extends TestCase {
 
 	const OPTIONAL  = 0;
 	const REQUIRED  = 1;

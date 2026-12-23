@@ -14,25 +14,25 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@wordpress/dependency-extraction-webpack-plugin": "7.2.0",
-    "@wordpress/e2e-test-utils-playwright": "3.3.0",
-    "@wordpress/env": "12.2.0",
-    "@wordpress/scripts": "37.3.0"
+    "@playwright/test": "1.66.1",
+    "@wordpress/e2e-test-utils-playwright": "3.5.1",
+    "@wordpress/env": "12.4.1",
+    "@wordpress/scripts": "38.0.1"
   },
   "scripts": {
-    "lint:js": "wp-scripts lint-js assets/js/src",
+    "start": "wp-scripts start",
+    "build": "wp-scripts build",
+    "lint:js": "wp-scripts lint-js assets/js/src tests/e2e webpack.config.js",
+    "lint:js:fix": "wp-scripts lint-js assets/js/src tests/e2e webpack.config.js --fix",
+    "lint:css": "wp-scripts lint-style 'assets/css/**/*.css'",
+    "lint:css:fix": "wp-scripts lint-style 'assets/css/**/*.css' --fix",
     "wp-env": "wp-env",
+    "wp-env:cli": "wp-env run cli --env-cwd=wp-content/plugins/restricted-site-access",
     "wp-env:test": "wp-env --config=.wp-env.test.json",
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/restricted-site-access vendor/bin/phpunit -c phpunit.xml.dist --exclude-group ms-required",
     "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/restricted-site-access env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
     "test:php:network": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/restricted-site-access env WP_MULTISITE=1 RSA_TESTS_NETWORK=1 vendor/bin/phpunit -c phpunit.xml.dist --testsuite network",
     "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
-    "env": "wp-env",
-    "env:start": "wp-env start",
-    "env:stop": "wp-env stop",
-    "start": "wp-scripts start",
-    "build": "wp-scripts build"
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui"
   }
 }

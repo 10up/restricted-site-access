@@ -1,16 +1,24 @@
-node_modules
-vendor
-test-coverage
-.DS_Store
-screenshots
-assets/js/build
-.wp-env.override.json
-.idea
-10up-lib
+# Dependencies (10up-lib/ is installed by Composer)
+/node_modules/
+/vendor/
+/10up-lib/
 
-/artifacts
-/release
-.wp-env.test.override.json
+# Build output
+/assets/js/build/
+
+# Release packages
+/release/
+/restricted-site-access.zip
+
+# Test output
+/artifacts/
 /tests/_output/*
 !/tests/_output/.gitkeep
-/tests/.phpunit.result.cache
+.phpunit.result.cache
+
+# Local overrides
+.wp-env.override.json
+.wp-env.test.override.json
+
+# OS files
+.DS_Store

@@ -8,10 +8,10 @@
 use PHPUnit\Framework\TestCase;
 
 /**
- * The VersionTests class tests the plugin version is consistent in all locations.
+ * The PluginVersionTest class tests the plugin version is consistent in all locations.
  * @group meta
  */
-class PluginVersionTests extends TestCase {
+class PluginVersionTest extends TestCase {
 
 	const PLUGIN_ROOT_DIR = __DIR__ . '/../..';
 

@@ -11,28 +11,31 @@
 	convertErrorsToExceptions="true"
 	convertNoticesToExceptions="true"
 	convertWarningsToExceptions="true"
-	cacheResultFile="./tests/.phpunit.result.cache"
+	cacheResultFile="tests/_output/.phpunit.result.cache"
 	defaultTestSuite="integration"
 >
+	<php>
+		<!-- Run the tests in their own tables: wp-env's wp-tests-config.php reads
+		     the prefix from the environment and shares one database with the site
+		     the E2E suite drives. -->
+		<env name="WORDPRESS_TABLE_PREFIX" value="wptests_"/>
+	</php>
 	<testsuites>
 		<testsuite name="integration">
-			<directory prefix="test-" suffix=".php">tests/Integration</directory>
+			<directory suffix="Test.php">tests/Integration</directory>
 			<exclude>tests/Integration/multisite</exclude>
 			<exclude>tests/Integration/whitelist</exclude>
 		</testsuite>
 		<!-- Network-activated plugin and RSA_IP_WHITELIST: npm run test:php:network (RSA_TESTS_NETWORK=1). -->
 		<testsuite name="network">
-			<directory prefix="test-" suffix=".php">tests/Integration/multisite</directory>
-			<directory prefix="test-" suffix=".php">tests/Integration/whitelist</directory>
+			<directory suffix="Test.php">tests/Integration/multisite</directory>
+			<directory suffix="Test.php">tests/Integration/whitelist</directory>
 		</testsuite>
 	</testsuites>
 	<coverage processUncoveredFiles="false">
 		<include>
 			<file>restricted_site_access.php</file>
+			<file>wp-cli.php</file>
 		</include>
-		<report>
-			<clover outputFile="tests/_output/php-coverage.xml" />
-			<html outputDirectory="tests/_output/html" />
-		</report>
 	</coverage>
 </phpunit>

@@ -10,26 +10,23 @@ import defaultConfig from '@wordpress/scripts/config/eslint.config.cjs';
 export default [
 	{
 		ignores: [
+			'artifacts/**',
 			'assets/js/build/**',
 			'node_modules/**',
+			'release/**',
 			'vendor/**',
-			'tests/**',
 		],
 	},
 	...defaultConfig,
 	{
+		files: [ 'assets/js/src/**/*.js' ],
 		languageOptions: {
 			globals: {
-				window: 'readonly',
-				$: 'readonly',
+				ajaxurl: 'readonly',
 				jQuery: 'readonly',
 				rsaAdmin: 'readonly',
 				rsaSettings: 'readonly',
-				ajaxurl: 'readonly',
 			},
-		},
-		rules: {
-			'import/no-unresolved': 'off',
 		},
 	},
 ];

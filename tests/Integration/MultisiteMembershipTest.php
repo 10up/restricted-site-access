@@ -11,7 +11,7 @@
  *
  * @group ms-required
  */
-class Restricted_Site_Access_Test_Multisite_Membership extends WP_UnitTestCase {
+class MultisiteMembershipTest extends WP_UnitTestCase {
 
 	/**
 	 * Restrict the current site with the default "send to login" handling.

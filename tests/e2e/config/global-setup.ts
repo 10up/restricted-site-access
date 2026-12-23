@@ -40,8 +40,8 @@ const READY_OPTION = 'rsa_e2e_network_ready';
 /**
  * Whether the test site is a network this setup built, for the given URL.
  *
- * PHPUnit's multisite runs leave a network of their own in the same database,
- * so a listed main site alone isn't enough; the marker option is.
+ * A setup that stopped midway can leave a network that isn't ready, so a listed
+ * main site alone isn't enough; the marker option, which is written last, is.
  *
  * @param siteUrl Site URL.
  * @return True when WP-CLI lists the main site and the marker is set.
@@ -66,13 +66,12 @@ function isNetwork( siteUrl: string ): boolean {
  * A fresh environment is a single site. The site is converted here rather
  * than with wp-env's "multisite" option, because that option writes MULTISITE
  * into the wp-config.php wp-env copies the PHPUnit config from, which would
- * turn the single-site PHPUnit run into a multisite one. PHPUnit reinstalls
- * the database, so a run after PHPUnit finds a broken network, or PHPUnit's own
- * network: reinstall it.
+ * turn the single-site PHPUnit run into a multisite one. PHPUnit uses its own
+ * tables (phpunit.xml.dist), so the network survives a PHPUnit run.
  *
  * Once this has run, re-configuring the environment (a config change or
  * `start --update`) copies MULTISITE into the PHPUnit config as well, and
- * PHPUnit stops with a database error. Recreate the environment then:
+ * PHPUnit stops while loading WordPress. Recreate the environment then:
  * `npm run wp-env:test -- cleanup --force`, then `npm run wp-env:test start`.
  *
  * @param siteUrl Site URL, with a trailing slash.

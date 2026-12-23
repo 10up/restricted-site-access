@@ -12,7 +12,7 @@
  *
  * Runs in the `network` testsuite only (npm run test:php:network).
  */
-class Restricted_Site_Access_Test_Network_Enforcement extends WP_UnitTestCase {
+class NetworkEnforcementTest extends WP_UnitTestCase {
 
 	/**
 	 * The login URL a restricted visitor to the home page is sent to.

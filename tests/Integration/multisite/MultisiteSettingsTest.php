@@ -1,6 +1,6 @@
 <?php
 
-class Restricted_Site_Access_Test_Multisite_Settings extends WP_UnitTestCase {
+class MultisiteSettingsTest extends WP_UnitTestCase {
 
 	public function test_multisite_activation_deactivation() {
 

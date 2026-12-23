@@ -1,6 +1,6 @@
 <?php
 
-class Restricted_Site_Access_Test_IP_Addresses extends WP_UnitTestCase {
+class IpAddressesTest extends WP_UnitTestCase {
 
 	/**
 	 * $_SERVER as it was before each test.

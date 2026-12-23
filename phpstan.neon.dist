@@ -1,0 +1,37 @@
+parameters:
+		# Rules
+		treatPhpDocTypesAsCertain: false
+		inferPrivatePropertyTypeFromConstructor: true
+		checkExplicitMixedMissingReturn: true
+		checkFunctionNameCase: true
+		checkInternalClassCaseSensitivity: true
+		checkTooWideReturnTypesInProtectedAndPublicMethods: true
+		polluteScopeWithAlwaysIterableForeach: false
+		polluteScopeWithLoopInitialAssignments: false
+		reportAlwaysTrueInLastCondition: true
+		reportStaticMethodSignatures: true
+		reportWrongPhpDocTypeInVarTag: true
+
+		# Configuration
+		level: 6
+		phpVersion:
+			min: 80200
+			max: 80500
+		tmpDir: tests/_output/phpstan
+		bootstrapFiles:
+				- restricted_site_access.php
+		# The bootstrap defines it as false; on a network it's true.
+		dynamicConstantNames:
+			RSA_IS_NETWORK: bool
+		paths:
+				- restricted_site_access.php
+				- wp-cli.php
+		scanFiles:
+				- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		excludePaths:
+			analyse:
+				- tests/
+				- vendor/
+				- 10up-lib/
+			analyseAndScan:
+				- node_modules (?)
